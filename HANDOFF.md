@@ -5,6 +5,19 @@
 > `docs/` y `.claude/skills/`: la carpeta raíz del monorepo **no** es un repo, así
 > que todo lo que debe viajar se guarda aquí dentro.
 >
+> 🧩 **3-dic-2026 · PETICIONES DE JD&D DEL 30-NOV — commiteadas y subidas (back `a7cf613` en master / front `5140938` en main), FALTA
+> DESPLEGAR:** `bash jdd_consultores_app/docs/4-despliegue/despliegue-peticiones-30-nov.sh` (sin migración, con respaldo). Tablero:
+> `docs/3-planes/plan-peticiones-30-nov-2026.md`. (1) **Agenda:** las franjas ENVIADAS que ya pasaron tenían candado sin botones y JD&D
+> no podía reprogramar las sesiones que no se hicieron (Supertaxis 129 = OS-2026-0301: solo se hizo el 24-nov). Ahora «No se realizó…»
+> → Moverla a otra fecha / Quitarla / Dejarla así; el servidor no manda cancelación por una franja cuyo fin ya pasó (`ahoraColombia()` en
+> `orders.routes.js`). `ng test` 36/36, `verificar-envio-por-partes.mjs` 18/18 (caso 8 nuevo), `verificar-formatos-por-sesion` OK y
+> VISTO POR PANTALLA en local contra `jdd_dev` (OS-2026-0025 quedó PROGRAMADA con 24-nov, 26-nov y 4-dic enviadas). (2) **Cuentas de
+> cobro:** lupa por nombre o documento en la tabla y en Tarifas (abre al asesor si queda uno). (3) **Sura PDF:** el lector ya funcionaba
+> (probado con la carta 10946158; en prod nunca se había subido una carta y la deduplicación no la confunde); se corrigió el texto de
+> Importar. Ojo: el 26-nov se subió un registro de asistencia de Sura como orden → **OS-2026-0437** (sin valor): revisar con Lorena.
+> (4) **Mireya** (`NUBIA MIREYA CANTUCA MUÑOZ`, contador): el Inicio saluda con la primera palabra; basta con renombrar el usuario a
+> «MIREYA CANTUCA MUÑOZ» (Perfil o Usuarios), sin código. Pendiente decidir quién lo hace.
+>
 > 🚀 **27-nov-2026 (17:27) · DESPLEGADO: la agenda deja programar en fechas pasadas** (WhatsApp JD&D 27-nov, 16:10: «solo me está
 > permitiendo tomar fechas de hoy en adelante… que se habilite todos los meses, así ya haya pasado el mes»). Front `e133a8e` (main y
 > `peticiones-26-nov`), solo frontend, sin migración; respaldo `~/respaldos/orbita-antes-agenda-pasado-20261127-1727.dump`. Revierte la
