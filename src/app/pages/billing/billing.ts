@@ -109,15 +109,49 @@ export class BillingComponent implements OnInit {
   /** A4-01 · Quien ve Documentos soporte ve también en qué va el de cada cuenta aceptada. */
   protected readonly veSoportes = computed(() => this.auth.puedeVer('documentos_soporte'));
 
-  /** Lo que se ve en la tabla: el año, recortado por mes y por pestaña. */
+  /**
+   * 3-dic-2026 · Buscador de asesores (JD&D, 30-nov: «colocar una lupa para
+   * buscar uno a uno a los asesores»). Busca por nombre o documento, sin tildes
+   * ni mayúsculas, y se suma al año, al mes y a la pestaña. El mismo texto filtra
+   * el desplegable de Tarifas.
+   */
+  protected readonly busqueda = signal('');
+  private readonly docPorProfesional = computed(
+    () => new Map(this.professionals().map((p) => [p.id, p.documento_identidad ?? ''])),
+  );
+
+  /** Lo que se ve en la tabla: el año, recortado por mes, por pestaña y por el buscador. */
   protected readonly filas = computed(() => {
     const mes = this.mes();
     const aceptadas = this.tab() === 'aceptadas';
+    const q = claveBusqueda(this.busqueda());
+    const docs = this.docPorProfesional();
     return this.delAnio().filter((f) => {
       if (mes && f.periodo.slice(5, 7) !== mes) return false;
+      if (q && !claveBusqueda(`${f.profesional_nombre} ${docs.get(f.profesional_id) ?? ''}`).includes(q)) return false;
       return aceptadas ? f.estado === 'aceptada' : f.estado !== 'aceptada';
     });
   });
+
+  /** Profesionales del desplegable de Tarifas: el elegido no se esconde aunque no coincida. */
+  protected readonly profesionalesTarifas = computed(() => {
+    const q = claveBusqueda(this.busqueda());
+    if (!q) return this.professionals();
+    const elegido = this.tarifaProfId();
+    return this.professionals().filter(
+      (p) => p.id === elegido || claveBusqueda(`${p.nombre} ${p.documento_identidad ?? ''}`).includes(q),
+    );
+  });
+
+  protected buscarAsesor(texto: string): void {
+    this.busqueda.set(texto);
+    this.pag.reiniciar();
+    // En Tarifas, si el texto deja a un solo asesor, se abre el suyo sin otro clic.
+    if (this.tab() !== 'tarifas' || !claveBusqueda(texto)) return;
+    const q = claveBusqueda(texto);
+    const unicos = this.professionals().filter((p) => claveBusqueda(`${p.nombre} ${p.documento_identidad ?? ''}`).includes(q));
+    if (unicos.length === 1 && unicos[0].id !== this.tarifaProfId()) this.seleccionarProfesionalTarifas(unicos[0].id);
+  }
 
   protected readonly pag = paginar(this.filas);
 
@@ -797,4 +831,9 @@ export class BillingComponent implements OnInit {
   protected puedeEnviar(f: CuentaDelMes): boolean {
     return this.puedeGestionar() && (f.estado === 'generada' || f.estado === 'enviada');
   }
+}
+
+/** «Peña Álvarez» → «pena alvarez»: para buscar sin depender de tildes ni mayúsculas. */
+function claveBusqueda(t: string): string {
+  return String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }

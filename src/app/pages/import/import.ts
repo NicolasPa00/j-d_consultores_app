@@ -700,7 +700,7 @@ export class ImportComponent implements OnInit, OnDestroy {
             'Se procesó pero no se extrajo ninguna orden. En Excel solo se reconoce el ' +
               'formato SIPAB de Bolívar (columnas “Numero Cronograma” y “Actividad ' +
               'Cronograma”) y el reporte de tareas de ARL SURA (columnas “ORDEN”, “CONTRATO” y ' +
-              '“PRESTADOR”); las órdenes de AXA Colpatria y Colmena se cargan en PDF.',
+              '“PRESTADOR”); las órdenes de AXA Colpatria, Colmena y la carta orden de compra de ARL SURA se cargan en PDF.',
           );
         }
 

@@ -1,7 +1,7 @@
 /**
  * Humo del componente de agenda (propuesta A, 27-nov-2026): se pinta, propone
  * una franja, «Agregar franja» la escribe en el modelo y el siguiente hueco
- * queda listo; una franja enviada y pasada sale con candado y sin botones.
+ * queda listo; una franja enviada y pasada se puede marcar como no realizada (3-dic).
  */
 import { TestBed } from '@angular/core/testing';
 import { FranjaVisita } from '../../../core/models';
@@ -44,14 +44,42 @@ describe('AgendaVisitaComponent', () => {
     expect(el.textContent).toContain('Nueva · sin enviar');
   });
 
-  it('una franja enviada que ya ocurrió lleva candado y no se puede tocar', () => {
+  it('una franja enviada que ya pasó se puede marcar como no realizada y quitar', () => {
     const ayer = sumarDias(isoFecha(new Date()), -1);
     const fixture = montar([
       { id: 'f1', fecha: ayer, hora_inicio: '08:00', hora_fin: '12:00', enviada_en: new Date().toISOString() },
     ]);
-    const fila = (fixture.nativeElement as HTMLElement).querySelector('#agv-fila-f1')!;
-    expect(fila.textContent).toContain('Ya ocurrió · no se puede cambiar');
-    expect(fila.querySelectorAll('button').length).toBe(0);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('#agv-fila-f1')!.textContent).toContain('Ya pasó');
+    el.querySelector<HTMLButtonElement>('#agv-noreal-f1')!.click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('¿Esta sesión no se hizo?');
+    const quitar = [...el.querySelectorAll<HTMLButtonElement>('#agv-fila-f1 button')].find((b) => b.textContent?.includes('Quitarla'))!;
+    quitar.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.franjas().length).toBe(0);
+    expect(el.textContent).toContain('15 h por repartir');
+  });
+
+  it('«Moverla a otra fecha» quita la sesión pasada y deja su hora desde mañana en el formulario', () => {
+    const hoy = isoFecha(new Date());
+    const fixture = montar([
+      { id: 'f1', fecha: sumarDias(hoy, -2), hora_inicio: '15:00', hora_fin: '17:00', enviada_en: new Date().toISOString() },
+    ]);
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('#agv-noreal-f1')!.click();
+    fixture.detectChanges();
+    const mover = [...el.querySelectorAll<HTMLButtonElement>('#agv-fila-f1 button')].find((b) => b.textContent?.includes('Moverla'))!;
+    mover.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.franjas().length).toBe(0);
+    expect(el.textContent).toContain('3:00');
+    el.querySelector<HTMLButtonElement>('#agv-agregar')!.click();
+    fixture.detectChanges();
+    const nueva = fixture.componentInstance.franjas()[0];
+    expect(nueva.fecha).toBe(sumarDias(hoy, 1));
+    expect(nueva.hora_inicio).toBe('15:00');
+    expect(nueva.hora_fin).toBe('17:00');
   });
 
   it('una franja enviada futura pide confirmación antes de cambiarla', () => {

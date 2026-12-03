@@ -96,6 +96,23 @@
   }
 
   <div class="card">
+    <!-- 3-dic-2026 · Lupa para buscar a un asesor (JD&D, 30-nov). -->
+    <div class="toolbar toolbar--cuentas">
+    <label class="buscador buscar-asesor">
+      <svg class="buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        class="buscador__input"
+        type="search"
+        placeholder="Buscar asesor (nombre o documento)"
+        aria-label="Buscar asesor por nombre o documento"
+        [ngModel]="busqueda()"
+        (ngModelChange)="buscarAsesor($event)"
+      />
+    </label>
+    </div>
     <div class="table-wrap">
       <table class="table">
         <thead>
@@ -197,6 +214,9 @@
               <td colspan="7" class="table__empty">
                 @if (loading()) {
                   Cargando…
+                } @else if (busqueda().trim()) {
+                  Ningún asesor coincide con «{{ busqueda().trim() }}» {{ rotuloRecorte() }}.
+                  @if (mes()) { Pruebe con «Todo el año». }
                 } @else if (tab() === 'aceptadas') {
                   Todavía no hay cuentas aceptadas {{ rotuloRecorte() }}.
                 } @else {
@@ -241,15 +261,31 @@
         la cuenta saldría en $0 y no se puede generar.
       </p>
 
+      <div class="tarifas__elegir">
+      <label class="buscador buscar-asesor">
+        <svg class="buscador__icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          class="buscador__input"
+          type="search"
+          placeholder="Buscar asesor (nombre o documento)"
+          aria-label="Buscar asesor por nombre o documento"
+          [ngModel]="busqueda()"
+          (ngModelChange)="buscarAsesor($event)"
+        />
+      </label>
       <label class="form-field">
         <span class="form-field__label">Profesional</span>
         <select class="form-control" [ngModel]="tarifaProfId()" (ngModelChange)="seleccionarProfesionalTarifas($event)">
           <option value="">Seleccione…</option>
-          @for (p of professionals(); track p.id) {
+          @for (p of profesionalesTarifas(); track p.id) {
             <option [value]="p.id">{{ p.nombre }}</option>
           }
         </select>
       </label>
+      </div>
 
       @if (tarifaProfId()) {
         @if (puedeGestionar()) {

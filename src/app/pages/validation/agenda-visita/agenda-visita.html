@@ -242,8 +242,24 @@
                       <li class="fr fr--env" [id]="'agv-fila-' + r.f.id">
                         <span class="fr__txt">
                           <ng-container *ngTemplateOutlet="lineaFila; context: { $implicit: r }" />
-                          <span class="fr__estado"><ng-container *ngTemplateOutlet="candado" />Enviada el {{ r.enviadaEl }} · Ya ocurrió · no se puede cambiar</span>
+                          <span class="fr__estado"><ng-container *ngTemplateOutlet="candado" />Enviada el {{ r.enviadaEl }} · Ya pasó</span>
                         </span>
+                        <span class="fr__acc">
+                          <button type="button" class="btn btn--secondary btn--sm" [id]="'agv-noreal-' + r.f.id" (click)="pedirNoRealizada(r.f)" [attr.aria-label]="'La sesión del ' + r.lectura + ' no se realizó'">No se realizó…</button>
+                        </span>
+                      </li>
+                    }
+                    @case ('noRealizada') {
+                      <li class="fr fr--env fr--confirmar" [id]="'agv-fila-' + r.f.id">
+                        <span class="fr__txt"><ng-container *ngTemplateOutlet="lineaFila; context: { $implicit: r }" /></span>
+                        <div class="confirmar" role="group" aria-label="Confirmar que la sesión no se realizó">
+                          <span>¿Esta sesión no se hizo? Se quita de la agenda y sus {{ r.duracion }} vuelven a quedar por programar. Si sí se hizo, déjela: quitarla la saca también de los formatos por sesión. Al asesor no le llega ningún correo por esto.</span>
+                          <div class="confirmar__acc">
+                            <button type="button" class="btn btn--secondary btn--sm" (click)="moverNoRealizada(r.f)">Moverla a otra fecha</button>
+                            <button type="button" class="btn btn--secondary btn--sm" (click)="quitar(r.f)">Quitarla</button>
+                            <button type="button" class="btn btn--texto btn--sm" id="agv-conf-dejar" (click)="dejarPasada(r.f)">Dejarla así</button>
+                          </div>
+                        </div>
                       </li>
                     }
                     @case ('confirmar') {

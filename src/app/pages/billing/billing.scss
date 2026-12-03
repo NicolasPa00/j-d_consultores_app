@@ -554,3 +554,20 @@
 /* Pestañas en el celular: la activa se trae a la vista al pulsarla (scrollIntoView en
    la plantilla) y deja 32 px libres del desvanecido del borde. */
 .tabs { scroll-padding-inline: 32px; }
+
+/* 3-dic-2026 · Lupa para buscar asesores (cuentas y tarifas). */
+.toolbar--cuentas {
+  padding: var(--e-3) var(--e-4) 0;
+  margin-bottom: var(--e-3);
+}
+.buscar-asesor {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+.tarifas__elegir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-2) var(--e-3);
+  .form-field { flex: 1 1 260px; margin: 0; }
+}

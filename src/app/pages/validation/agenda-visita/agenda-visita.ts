@@ -62,7 +62,7 @@ interface TramoDia {
 }
 
 /** Cómo se pinta una fila de la lista de franjas. */
-type EstadoFila = 'normal' | 'edicion' | 'pasada' | 'enviada' | 'confirmar';
+type EstadoFila = 'normal' | 'edicion' | 'pasada' | 'noRealizada' | 'enviada' | 'confirmar';
 
 /**
  * El mapa arranca a las 6 a. m. y llega, como poco, a las 8 p. m.; si algo de la
@@ -263,7 +263,7 @@ export class AgendaVisitaComponent {
         const fin = aMinutos(f.hora_fin);
         let estado: EstadoFila = 'normal';
         if (edit?.id === f.id) estado = 'edicion';
-        else if (estaEnviada(f)) estado = yaPaso(ctx, f) ? 'pasada' : conf === f.id ? 'confirmar' : 'enviada';
+        else if (estaEnviada(f)) estado = yaPaso(ctx, f) ? (conf === f.id ? 'noRealizada' : 'pasada') : conf === f.id ? 'confirmar' : 'enviada';
         return {
           f,
           estado,
@@ -725,7 +725,7 @@ export class AgendaVisitaComponent {
     this.franjas.update((lista) => lista.filter((x) => x.id !== f.id));
     if (this.edicion()?.id === f.id) this.edicion.set(null);
     this.confirmando.set(null);
-    const aviso = f.enviada_en ? ' Se avisará al asesor al enviar.' : '';
+    const aviso = f.enviada_en && !yaPaso(this.ctx(), f) ? ' Se avisará al asesor al enviar.' : '';
     this.anunciar(`Franja del ${fechaLectura(f.fecha)} quitada.${aviso} Faltan ${duracionTexto(this.faltan())}.`);
     this.enfocar(vecina && !estaEnviada(vecina) ? `agv-editar-${vecina.id}` : 'agv-agregar');
   }
@@ -739,6 +739,34 @@ export class AgendaVisitaComponent {
   protected dejarComoEsta(f: FranjaVisita): void {
     this.confirmando.set(null);
     this.enfocar(`agv-cambiar-${f.id}`);
+  }
+
+  /**
+   * 3-dic-2026 · Una sesión enviada que ya pasó se puede quitar si no se hizo
+   * (JD&D, 30-nov: «antes le daba X y me dejaba crearla en otra fecha»). El
+   * rediseño del 26-nov suponía que lo que ya pasó se hizo y la dejaba con
+   * candado. Se pregunta antes porque, si sí se hizo, sale de los formatos por
+   * sesión. Al asesor no le llega cancelación: el servidor la omite para lo pasado.
+   */
+  protected pedirNoRealizada(f: FranjaVisita): void {
+    this.confirmando.set(f.id);
+    this.pestana.set('horario');
+    this.enfocar('agv-conf-dejar');
+  }
+
+  /** Quita la sesión que no se hizo y deja su misma hora, desde mañana, en el formulario. */
+  protected moverNoRealizada(f: FranjaVisita): void {
+    const ini = aMinutos(f.hora_inicio);
+    const fin = aMinutos(f.hora_fin);
+    this.quitar(f);
+    const fecha = this.manana();
+    this.ponerEnCompositor({ fecha, ini, fin: recortar(this.ctx(), fecha, ini, fin) });
+    this.alFormulario(`Franja del ${fechaLectura(f.fecha)} quitada. Elija la nueva fecha: el formulario trae ${rango12(ini, fin)}.`);
+  }
+
+  protected dejarPasada(f: FranjaVisita): void {
+    this.confirmando.set(null);
+    this.enfocar(`agv-noreal-${f.id}`);
   }
 
   // ===================== Disponibilidad =====================
@@ -810,7 +838,7 @@ export class AgendaVisitaComponent {
     if (!f) return;
     if (!estaEnviada(f)) this.editar(f);
     else if (!yaPaso(this.ctx(), f)) this.pedirCambio(f);
-    else this.pestana.set('horario');
+    else this.pedirNoRealizada(f);
     this.resaltar(f.id);
     this.desplazarA(`agv-fila-${f.id}`);
   }
