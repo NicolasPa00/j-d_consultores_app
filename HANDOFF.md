@@ -5,8 +5,9 @@
 > `docs/` y `.claude/skills/`: la carpeta raíz del monorepo **no** es un repo, así
 > que todo lo que debe viajar se guarda aquí dentro.
 >
-> 🧩 **3-dic-2026 · PETICIONES DE JD&D DEL 30-NOV — commiteadas y subidas (back `a7cf613` en master / front `5140938` en main), FALTA
-> DESPLEGAR:** `bash jdd_consultores_app/docs/4-despliegue/despliegue-peticiones-30-nov.sh` (sin migración, con respaldo). Tablero:
+> 🧩 **3-dic-2026 · PETICIONES DE JD&D DEL 30-NOV — DESPLEGADAS EN PRODUCCIÓN el 3-dic 14:00** (back `a7cf613` / front `c53c6ea`, sin migración; respaldo
+> `~/respaldos/orbita-antes-peticiones30nov-20261203-1359.dump`). Video guía + mensaje para Lorena en
+> `3-entregables-y-respaldos/entregas-cliente/2026-12-03-sesiones-no-realizadas-y-lupa/`. Tablero:
 > `docs/3-planes/plan-peticiones-30-nov-2026.md`. (1) **Agenda:** las franjas ENVIADAS que ya pasaron tenían candado sin botones y JD&D
 > no podía reprogramar las sesiones que no se hicieron (Supertaxis 129 = OS-2026-0301: solo se hizo el 24-nov). Ahora «No se realizó…»
 > → Moverla a otra fecha / Quitarla / Dejarla así; el servidor no manda cancelación por una franja cuyo fin ya pasó (`ahoraColombia()` en
