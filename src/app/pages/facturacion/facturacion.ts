@@ -447,9 +447,30 @@ export class FacturacionComponent implements OnInit, AfterViewInit {
     return p.grupos.reduce((t, g) => t + g.n_facturables, 0);
   }
 
-  protected crearFactura(p: PagadorPorFacturar, g: GrupoPorFacturar): void {
+  /**
+   * 4-dic-2026 · Si alguna de las prefacturas ya se facturó en parte (p. ej. 162621 en FE1014), pide
+   * confirmación antes de crear otra factura con ese número: lo que queda nunca se cobró, pero la
+   * oficina debe saberlo (y la ARL aceptarlo).
+   */
+  private async confirmarPrefacturasPrevias(grupos: GrupoPorFacturar[]): Promise<boolean> {
+    const previas = grupos.filter((g) => g.prefactura && g.ya_facturadas);
+    if (!previas.length) return true;
+    const detalle = previas.map((g) => {
+      const en = g.facturas_previas?.length ? ` en ${g.facturas_previas.join(', ')}` : '';
+      return `La prefactura ${g.prefactura!.numero} ya se facturó${en} (${g.ya_facturadas} ` +
+        `${g.ya_facturadas === 1 ? 'actividad' : 'actividades'}, ${this.pesos(g.valor_ya_facturado ?? 0)}).`;
+    }).join(' ');
+    return this.alerts.confirm({
+      title: 'Prefactura ya facturada en parte',
+      message: `${detalle} Lo marcado ahora NO se ha cobrado antes. ¿Crear la factura con lo que falta?`,
+      confirmText: 'Sí, crear la factura',
+    });
+  }
+
+  protected async crearFactura(p: PagadorPorFacturar, g: GrupoPorFacturar): Promise<void> {
     const lineas = this.lineasMarcadas(g);
     if (!lineas.length || this.creando()) return;
+    if (!(await this.confirmarPrefacturasPrevias([g]))) return;
     // A3-01 · El pagador es la ARL o, en una orden particular, el propio cliente.
     const pagador = p.particular ? { pagador_tercero_id: p.pagador_tercero_id! } : { arl_id: p.arl_id! };
     const body = g.tipo === 'PREFACTURA' && g.prefactura
@@ -512,10 +533,11 @@ export class FacturacionComponent implements OnInit, AfterViewInit {
     return this.gruposUnion(p).map((g) => g.prefactura!.numero).join(', ');
   }
 
-  protected crearFacturaConjunta(p: PagadorPorFacturar): void {
+  protected async crearFacturaConjunta(p: PagadorPorFacturar): Promise<void> {
     const grupos = this.gruposUnion(p);
     const lineas = this.lineasUnion(p);
     if (grupos.length < 2 || !lineas.length || this.creando()) return;
+    if (!(await this.confirmarPrefacturasPrevias(grupos))) return;
     const clave = `union:${p.clave}`;
     this.creando.set(clave);
     this.api.crearBorradorFactura({

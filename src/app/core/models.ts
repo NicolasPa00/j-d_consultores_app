@@ -1695,6 +1695,10 @@ export interface GrupoPorFacturar {
   /** Filas de la prefactura cuya orden NO está en Orbita: no se listan ni se facturan (30-sep-2026). */
   sin_orden?: number;
   total_marcadas?: number;
+  /** 4-dic-2026 · Filas de la prefactura que ya se cobraron, cuánto sumaron y en qué factura(s). */
+  ya_facturadas?: number;
+  valor_ya_facturado?: number;
+  facturas_previas?: string[];
 }
 
 export interface PagadorPorFacturar {

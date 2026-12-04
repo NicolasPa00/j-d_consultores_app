@@ -181,6 +181,17 @@
               }
             </div>
 
+            <!-- 4-dic-2026 · Una prefactura que ya se facturó en parte vuelve a salir cuando se
+                 termina una orden que había quedado por fuera: se avisa para que no parezca un doble cobro. -->
+            @if (g.prefactura && g.ya_facturadas) {
+              <div class="alert alert--warning fac-grupo__previa" role="note">
+                <b>Esta prefactura ya se facturó{{ g.facturas_previas?.length ? ' en ' + g.facturas_previas!.join(', ') : '' }}.</b>
+                Ya se cobraron {{ g.ya_facturadas }} {{ g.ya_facturadas === 1 ? 'actividad' : 'actividades' }}
+                ({{ pesos(g.valor_ya_facturado ?? 0) }}); aquí solo aparece lo que quedó sin cobrar.
+                Confirme con la ARL antes de volver a facturar con este número de prefactura.
+              </div>
+            }
+
             <div class="table-wrap">
               <table class="table fac-tabla">
                 <thead>

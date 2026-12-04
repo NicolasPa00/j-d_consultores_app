@@ -95,6 +95,7 @@
 }
 .fac-grupo__resumen { color: var(--tinta-3); font-size: var(--fs-celda); }
 .fac-grupo__sin-orden { color: var(--tinta-2); font-weight: 600; font-size: var(--fs-celda); }
+.fac-grupo__previa { margin: 0 1.25rem 0.75rem; display: block; line-height: 1.45; }
 .fac-grupo__acciones {
   display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap;
   padding: 0.75rem 1.25rem; border-top: 1px dashed var(--border-soft);
