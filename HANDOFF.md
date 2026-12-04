@@ -5,6 +5,15 @@
 > `docs/` y `.claude/skills/`: la carpeta raíz del monorepo **no** es un repo, así
 > que todo lo que debe viajar se guarda aquí dentro.
 >
+> 🧾 **4-dic-2026 · AVISO «PREFACTURA YA FACTURADA» — DESPLEGADO 08:56** (back `1a627ed` / front `53a81a9`, sin migración; respaldo
+> `~/respaldos/orbita-antes-avisoprefactura-20261204-0856.dump`; script `docs/4-despliegue/despliegue-aviso-prefactura-4-dic.sh`).
+> Mireya (WhatsApp 4-dic): «una pre-factura que ya pasó, el sistema la deja pasar, no genera alerta». Era la **162621**: se facturó en
+> la **FE1014** (5-nov) con 14 de 15 filas; EVOLTI (OS-2026-0129, $142.914) quedó fuera porque no estaba finalizada, se finalizó el
+> 3-dic 15:58 y la prefactura volvió a «Por facturar». **No es doble cobro** (FE1014 = 7.688.410 sin EVOLTI). Ahora `grupoDePrefactura`
+> devuelve `valor_ya_facturado` y `facturas_previas`; la tarjeta muestra un `alert--warning` y «Crear factura»/«Crear una sola factura»
+> piden confirmación. Probado contra prod en solo lectura (162621 → FE1014, 14, 5.442.072; 160680 → FE1014; las 4 nuevas sin aviso);
+> `ng test` 36/36. **No visto por pantalla en prod.** Decisión de JD&D: si Bolívar acepta cobrar EVOLTI ahora con el número 162621.
+>
 > 🧩 **3-dic-2026 · PETICIONES DE JD&D DEL 30-NOV — DESPLEGADAS EN PRODUCCIÓN el 3-dic 14:00** (back `a7cf613` / front `c53c6ea`, sin migración; respaldo
 > `~/respaldos/orbita-antes-peticiones30nov-20261203-1359.dump`). Video guía + mensaje para Lorena en
 > `3-entregables-y-respaldos/entregas-cliente/2026-12-03-sesiones-no-realizadas-y-lupa/`. Tablero:
