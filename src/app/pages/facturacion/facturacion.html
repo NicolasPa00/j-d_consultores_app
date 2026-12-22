@@ -930,8 +930,8 @@
               Se descarga un archivo comprimido (<strong>.zip</strong>) con la factura, un PDF por orden con sus soportes,
               la relación de actividades realizadas y el paz y salvo de seguridad social.
             } @else {
-              Se descarga <strong>un solo PDF</strong> con la orden de servicio original y los soportes de cada orden.
-              El correo de aprobación del caso que envía la ARL no está en ORBITA: si lo necesita, agréguelo aparte.
+              Se descarga <strong>un solo PDF</strong> con la orden de servicio original, los soportes y los otros
+              documentos de cada orden. La aprobación que envía AXA se carga en Órdenes → Ver soportes → Otros documentos.
             }
           </p>
           @if (p.formato === 'ZIP' && !p.firma_disponible) {
@@ -975,6 +975,11 @@
                         {{ o.soportes === 0 ? 'Sin soportes' : o.soportes === 1 ? '1 soporte' : o.soportes + ' soportes' }}
                       </span>
                       @if (p.formato === 'PDF' && !o.tiene_original) { <span class="pill doc-estado pill--warning">Sin orden original</span> }
+                      @if (p.formato === 'PDF') {
+                        <span class="pill doc-estado" [class.pill--success]="o.adicionales > 0" [class.pill--warning]="o.adicionales === 0">
+                          {{ o.adicionales === 0 ? 'Sin aprobación' : o.adicionales === 1 ? '1 documento más' : o.adicionales + ' documentos más' }}
+                        </span>
+                      }
                     </td>
                   </tr>
                 } @empty {

@@ -239,7 +239,7 @@ export interface Borrador {
   os_validado_plataforma_en?: string | null;
   os_validado_plataforma_por?: string | null;
   os_cobro_aprobado_en?: string | null;
-  /** 1-oct-2026 · N.º de radicado ante Bolívar (a mano). */
+  /** 1-oct-2026 · N.º de radicado ante la ARL (a mano). */
   os_numero_radicado?: string | null;
   /** 7-oct-2026 · Fecha y visto bueno del radicado vigente. */
   os_radicado_fecha?: string | null;
@@ -293,7 +293,7 @@ export type EstadoOrden =
  * y las asesorías de AXA y Colmena. **No todas las órdenes piden todas**: cuáles
  * lleva cada una lo decide la regla de su ARL y viaja con la orden.
  */
-export type CategoriaSoporte = 'acta' | 'asistencia' | 'evidencias' | 'informe' | 'otros';
+export type CategoriaSoporte = 'acta' | 'asistencia' | 'evidencias' | 'informe' | 'otros' | 'oficina';
 
 /** Una casilla de soportes tal como la nombra el servidor. */
 export interface CasillaSoporte {
@@ -419,8 +419,8 @@ export interface FilaPrefactura {
 
 /** Lo que devuelve `POST /prefacturas/previsualizar`. */
 export interface PrevisualizacionPrefactura {
-  /** 24-oct-2026 · 'SURA' si es el reporte de facturas de ARL SURA (las filas se cruzan por n.º de orden). */
-  arl?: 'BOLIVAR' | 'SURA';
+  /** 24-oct-2026 · 'SURA' (reporte de facturas) y 'COLMENA' (listado de autorizaciones, 22-dic-2026) se cruzan por n.º de orden; en Colmena `secuencia` es la autorización. */
+  arl?: 'BOLIVAR' | 'SURA' | 'COLMENA';
   numero_prefactura: string;
   plan_codigo: string | null;
   plan_descripcion: string | null;
@@ -465,7 +465,7 @@ export interface DetalleCobroOrden {
   total_gastos: number;
   total: number | null;
   /** `POR_DEFECTO` (7-oct-2026): sin precio en la orden ni tarifa del pagador se propone el valor por defecto. */
-  precio_sugerido: { valor: number; unidad: 'HORA' | 'UNIDAD'; origen: 'TARIFA' | 'POR_DEFECTO' } | null;
+  precio_sugerido: { valor: number; unidad: 'HORA' | 'UNIDAD'; origen: 'TARIFA' | 'POR_DEFECTO' | 'PREFACTURA' } | null;
   gastos_del_sipab: boolean;
   prefactura: {
     numero: string;
@@ -2097,6 +2097,8 @@ export interface OrdenPaqueteArl {
   actividad: string | null;
   valor: string | number;
   soportes: number;
+  /** Lo que adjuntó la oficina en «Otros documentos» (22-dic-2026). */
+  adicionales: number;
   tiene_original: boolean;
 }
 export interface InfoPaqueteArl {

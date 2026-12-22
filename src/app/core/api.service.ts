@@ -320,6 +320,15 @@ export class ApiService {
     for (const a of archivos) fd.append(categoria, a, a.name);
     return this.http.post<Wrap<ArchivoSoporte[]> & { message: string }>(`${this.base}/orders/${orderId}/supports`, fd);
   }
+  /** 22-dic-2026 · Otros documentos que adjunta la oficina (p. ej. la aprobación de AXA): se suman, no reemplazan. */
+  subirDocumentosOficina(orderId: string, archivos: File[]): Observable<Wrap<ArchivoSoporte[]> & { message: string }> {
+    const fd = new FormData();
+    for (const a of archivos) fd.append('documentos', a, a.name);
+    return this.http.post<Wrap<ArchivoSoporte[]> & { message: string }>(`${this.base}/orders/${orderId}/documentos-oficina`, fd);
+  }
+  quitarDocumentoOficina(orderId: string, archivoId: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.base}/orders/${orderId}/documentos-oficina/${archivoId}`);
+  }
   /** VER-02/03 · Aceptar los soportes: la OS pasa a EJECUTADA. */
   verifyOrder(orderId: string): Observable<Wrap<Orden>> {
     return this.http.post<Wrap<Orden>>(`${this.base}/orders/${orderId}/verify`, {});

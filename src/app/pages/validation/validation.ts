@@ -285,7 +285,7 @@ export class ValidationComponent implements OnInit, OnDestroy {
   }
   /** osId de la fila cuyo ✓ de «Validado plataforma» se está guardando. */
   protected readonly validandoPlataforma = signal<string | null>(null);
-  /** 1-oct-2026 · Orden cuyo n.º de radicado (Bolívar) se está editando. */
+  /** 1-oct-2026 · Orden cuyo n.º de radicado ante la ARL se está editando. */
   protected readonly radicadoOrden = signal<ServiceOrder | null>(null);
   protected readonly radicadoGuardando = signal(false);
   protected readonly radicadoCargando = signal(false);
@@ -708,12 +708,14 @@ export class ValidationComponent implements OnInit, OnDestroy {
     if (view === 'sin-programar') return !o.validated || o.osEstado === 'SIN PROGRAMAR';
     if (view === 'programadas') return o.validated && o.osEstado === 'PROGRAMADA';
     if (view === 'ejecutadas') return o.validated && o.osEstado === 'EJECUTADA';
-    if (view === 'finalizadas') return o.validated && o.osEstado === 'FINALIZADA';
+    // 21-dic-2026 · Lo ya facturado sale de "Finalizadas" y queda solo en
+    // "Cobradas" (petición de JD&D: verlo en las dos confundía). Si una nota
+    // crédito devuelve la orden a NO FACTURADA, vuelve sola a esta pestaña.
+    if (view === 'finalizadas') return o.validated && o.osEstado === 'FINALIZADA' && o.estadoCobro !== 'FACTURADA';
     // "Cobradas" es el otro eje: no pregunta en qué punto del ciclo está la
-    // orden, sino si ya se le facturó a la ARL. En la práctica son un
-    // subconjunto de las finalizadas —el estado de cobro solo se mueve sobre
-    // una OS FINALIZADA— pero se comprueba el estado de cobro y no el
-    // operativo, que es lo que la pestaña dice.
+    // orden, sino si ya se le facturó a la ARL. Su estado operativo sigue
+    // siendo FINALIZADA —el de cobro solo se mueve sobre ellas—, pero se
+    // comprueba el estado de cobro, que es lo que la pestaña dice.
     if (view === 'cobradas') return o.estadoCobro === 'FACTURADA';
     return true;
   }
@@ -1312,7 +1314,7 @@ export class ValidationComponent implements OnInit, OnDestroy {
     input.value = ''; // para poder volver a elegir el MISMO archivo si hace falta reintentar
     if (!file) return;
     if (file.type !== 'application/pdf') {
-      this.alerts.warning('Archivo no válido', 'La prefactura de Bolívar o el reporte de facturas de ARL SURA se suben en PDF.');
+      this.alerts.warning('Archivo no válido', 'La prefactura de Bolívar, el reporte de facturas de ARL SURA y el listado de autorizaciones de Colmena se suben en PDF.');
       return;
     }
     this.prefacturaArchivo.set(file.name);
@@ -1373,7 +1375,7 @@ export class ValidationComponent implements OnInit, OnDestroy {
   protected motivoNoMarcable(f: FilaPrefactura): string {
     if (this.prefacturaFilaMarcable(f)) return '';
     if (f.resultado === 'no_finalizada') return 'La orden todavía no está FINALIZADA: acepte sus soportes antes de cargarle la prefactura.';
-    if (f.resultado === 'no_encontrada') return 'No hay ninguna orden con ese cronograma y secuencia.';
+    if (f.resultado === 'no_encontrada') return this.prefacturaPreview()?.arl === 'BOLIVAR' ? 'No hay ninguna orden con ese cronograma y secuencia.' : 'No hay ninguna orden con ese número.';
     return 'La orden ya tiene otra prefactura.';
   }
 
@@ -1782,7 +1784,8 @@ export class ValidationComponent implements OnInit, OnDestroy {
     return rango12(ini, fin);
   }
 
-  // ================= Radicados ante Bolívar (1-oct / 7-oct-2026) =================
+  // ================= Radicados ante la ARL (1-oct / 7-oct-2026) =================
+  // Nació solo para Bolívar; desde el 21-dic-2026 aplica a todas las ARL.
   // Número + fecha + visto bueno, con historial: al registrar otro radicado el
   // anterior queda listado abajo (y se puede eliminar). La tabla muestra el vigente.
   protected abrirRadicado(o: ServiceOrder): void {
@@ -2216,7 +2219,7 @@ export class ValidationComponent implements OnInit, OnDestroy {
     const bolivar = esBolivar(current.arl);
     const prefactura = bolivar ? this.prefacturaEdit.trim() : '';
     const arlCambio = this.estadoArlEdit !== (current.estadoArl ?? 'PENDIENTE')
-      || prefactura !== (current.numeroPrefactura ?? '');
+      || (bolivar && prefactura !== (current.numeroPrefactura ?? ''));
     if (arlCambio && this.estadoArlEdit === 'APROBADO' && bolivar && !prefactura) {
       this.estadoArlError.set(true);
       this.alerts.warning(
@@ -2315,7 +2318,7 @@ export class ValidationComponent implements OnInit, OnDestroy {
         ));
         arlCambiado = true;
         this.orders.update((list) => list.map((o) => (o.id === current.id
-          ? { ...o, estadoArl: this.estadoArlEdit, numeroPrefactura: prefactura || null }
+          ? { ...o, estadoArl: this.estadoArlEdit, numeroPrefactura: bolivar ? prefactura || null : o.numeroPrefactura }
           : o)));
         this.api.orderEstadoArlHistory(osId).subscribe({
           next: (h) => this.historialArl.set(h.data),
@@ -3505,6 +3508,74 @@ export class ValidationComponent implements OnInit, OnDestroy {
     this.releaseSupportUrl();
   }
 
+  // ---- 22-dic-2026 · Otros documentos que adjunta la oficina ----
+  /** Lo que subió el profesional: es lo que se revisa, se acepta o se devuelve. */
+  protected readonly soportesProfesional = computed(() => this.supports().filter((s) => s.categoria !== 'oficina'));
+  protected readonly documentosOficina = computed(() => this.supports().filter((s) => s.categoria === 'oficina'));
+  protected readonly puedeAdjuntar = computed(
+    () => ['admin', 'administrativo', 'contador'].includes(this.auth.usuario()?.rol ?? ''),
+  );
+  protected readonly subiendoOficina = signal(false);
+
+  protected esAxaOrden(o: ServiceOrder): boolean {
+    return esAxa(o.arl);
+  }
+
+  protected subirDocsOficina(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const archivos = Array.from(input.files ?? []);
+    input.value = '';
+    const order = this.verifyOrder();
+    if (!order?.osId || !archivos.length || this.subiendoOficina()) return;
+    for (const a of archivos) {
+      const problema = revisarArchivo(a);
+      if (problema) {
+        this.alerts.warning('No se puede subir ese archivo', `${a.name}: ${problema}`);
+        return;
+      }
+    }
+    this.subiendoOficina.set(true);
+    this.api.subirDocumentosOficina(order.osId, archivos).subscribe({
+      next: (r) => {
+        this.subiendoOficina.set(false);
+        this.alerts.success('Documentos agregados', r.message);
+        this.recargarDocs(order, r.data[0]?.id);
+      },
+      error: (err) => {
+        this.subiendoOficina.set(false);
+        this.alerts.error('No se pudo agregar el documento', mensajeError(err, 'El servidor no aceptó el archivo.'));
+      },
+    });
+  }
+
+  protected async quitarDocOficina(doc: ArchivoSoporte): Promise<void> {
+    const order = this.verifyOrder();
+    if (!order?.osId || this.subiendoOficina()) return;
+    const ok = await this.alerts.confirm({
+      title: 'Quitar documento',
+      message: `«${this.nombreSoporte(doc)}» se borra de la orden y no se puede recuperar.`,
+      confirmText: 'Quitar',
+    });
+    if (!ok) return;
+    this.subiendoOficina.set(true);
+    this.api.quitarDocumentoOficina(order.osId, doc.id).subscribe({
+      next: (r) => {
+        this.subiendoOficina.set(false);
+        this.alerts.success('Documento quitado', r.message);
+        this.recargarDocs(order);
+      },
+      error: (err) => {
+        this.subiendoOficina.set(false);
+        this.alerts.error('No se pudo quitar el documento', mensajeError(err, 'Intente de nuevo.'));
+      },
+    });
+  }
+
+  /** Reabre el visor con la lista nueva, salvo que mientras tanto se haya cerrado o cambiado de orden. */
+  private recargarDocs(order: ServiceOrder, abrirId?: string): void {
+    if (this.verifyId() === order.id) this.openVerify(order, abrirId);
+  }
+
   // ---- 20-oct-2026 · La oficina sube el documento corregido ----
   /**
    * Petición de JD&D: cuando el profesional sube mal un soporte y la encargada lo
@@ -3891,13 +3962,16 @@ export class ValidationComponent implements OnInit, OnDestroy {
   protected etiquetaSoporte(soporte: ArchivoSoporte): string {
     const etiqueta = ETIQUETAS_SOPORTE[soporte.categoria ?? 'otros'] ?? ETIQUETAS_SOPORTE['otros'];
     // 7-oct-2026 · Con varios asesores cada uno sube lo suyo: se dice de quién es.
-    return this.equipoSoportes().length > 1 && soporte.profesional_nombre
+    // Lo de la oficina no es de ningún asesor.
+    return this.equipoSoportes().length > 1 && soporte.profesional_nombre && soporte.categoria !== 'oficina'
       ? `${etiqueta} · ${soporte.profesional_nombre}`
       : etiqueta;
   }
 
   /** Nombre a mostrar: el que puso el sistema; el del móvil solo si no hay. */
   protected nombreSoporte(soporte: ArchivoSoporte): string {
+    // Lo que adjunta la oficina se reconoce por el nombre que ella le puso.
+    if (soporte.categoria === 'oficina' && soporte.nombre_original) return soporte.nombre_original;
     return soporte.nombre_archivo || soporte.nombre_original || 'Soporte';
   }
 
@@ -4005,6 +4079,7 @@ const ETIQUETAS_SOPORTE: Record<string, string> = {
   evidencias: 'Registro fotográfico',
   informe: 'Informe técnico o de gestión',
   otros: 'Sin clasificar',
+  oficina: 'Documento de la oficina',
 };
 
 const field = (c?: { value: string; confidence: number }): ExtractedField => ({

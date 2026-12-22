@@ -394,6 +394,24 @@
   gap: 0.5rem;
 }
 
+/* 22-dic-2026 · «Otros documentos»: la tarjeta para verlo y, al lado, quitarlo. */
+.doc-oficina {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+
+  .prof-pick {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+}
+
+.doc-oficina__nombre {
+  overflow-wrap: anywhere;
+}
+
 .unir__lista {
   list-style: none;
   margin: 0 0 0.7rem;

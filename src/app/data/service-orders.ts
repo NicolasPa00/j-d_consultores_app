@@ -84,7 +84,7 @@ export interface ServiceOrder {
   validadoPlataformaPor?: string | null;
   /** 30-sep-2026 · Visto bueno de operación al cobro: sin él no pasa a Facturación. */
   cobroAprobadoEn?: string | null;
-  /** 1-oct-2026 · N.º de radicado ante Bolívar, bajo el botón de Cobro. */
+  /** 1-oct-2026 · N.º de radicado ante la ARL, bajo el botón de Cobro. */
   numeroRadicado?: string | null;
   /** 7-oct-2026 · Fecha y visto bueno del radicado vigente. */
   radicadoFecha?: string | null;

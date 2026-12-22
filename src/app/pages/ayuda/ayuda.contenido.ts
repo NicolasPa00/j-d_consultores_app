@@ -209,9 +209,10 @@ export const TEMAS_AYUDA: TemaAyuda[] = [
       'Aceptar: la orden pasa a «Finalizada», se manda la encuesta de satisfacción al cliente y el trabajo entra en la cuenta de cobro del asesor.',
       'Devolver: marque cuáles documentos se rechazan y escriba el motivo; el asesor recibe un correo y solo se le abren esas casillas.',
       'Si un soporte quedó mal y lo necesita ya, use «Subir documento corregido»: reemplaza el de la casilla sin avisar al asesor.',
+      'En «Otros documentos» la oficina agrega lo que no sube el asesor, como la aprobación que AXA envía por correo (guárdela en PDF). Puede agregar varios y quitarlos; el asesor no los ve.',
     ],
     avisos: ['El archivo más grande que se acepta es de 4 MB; las fotos se comprimen solas.'],
-    sinonimos: ['verificar', 'aceptar', 'rechazar', 'devolver', 'enlace', 'archivo'],
+    sinonimos: ['verificar', 'aceptar', 'rechazar', 'devolver', 'enlace', 'archivo', 'otros documentos', 'aprobacion', 'caso aprobado', 'axa'],
   },
   {
     id: 'cobro-orden',
@@ -225,8 +226,11 @@ export const TEMAS_AYUDA: TemaAyuda[] = [
       'En la columna «Cobro» pulse la etiqueta de la orden finalizada.',
       'Revise las horas por el valor hora, los gastos que traía la ARL y la comparación con la prefactura.',
       'Dé el visto bueno. Sin él la orden no es facturable. En AXA, que no manda prefactura, el visto bueno deja la orden aprobada ante la ARL.',
+      '«Cargar prefactura» recibe el PDF de la prefactura de Bolívar, el reporte de facturas de ARL SURA y el listado de autorizaciones de Colmena (toma el número del lote). Las filas que marque quedan aprobadas ante la ARL; solo se pueden marcar órdenes finalizadas.',
+      'Debajo de la etiqueta, «+ Radicado» guarda el número, la fecha y el visto bueno del radicado ante la ARL (Bolívar, AXA, Colmena o SURA). Si se radica de nuevo, el anterior queda en el historial.',
+      'Cuando la orden se factura, sale de la pestaña «Finalizadas» y queda en «Cobradas».',
     ],
-    sinonimos: ['facturar', 'prefactura', 'visto bueno', 'aprobar', 'cobro'],
+    sinonimos: ['facturar', 'prefactura', 'visto bueno', 'aprobar', 'cobro', 'radicado', 'cobradas', 'facturadas'],
   },
   {
     id: 'cuentas-de-cobro',
@@ -340,7 +344,7 @@ export const TEMAS_AYUDA: TemaAyuda[] = [
       'Emitir: envía la factura a la DIAN. Queda «Validada» con su CUFE y ORBITA le manda el correo al cliente con el PDF de ORBITA (con las retenciones) y el XML. Si el correo falla, el paso «Enviada al cliente» queda en rojo: use «Enviar al cliente».',
       'Emitidas: estado ante la DIAN, PDF y XML, reenvío y eventos de la DIAN.',
       'Notas crédito: desde una factura validada, total o parcial, con su causal. Al validarse le llega al cliente igual que la factura, con su propio PDF.',
-      'Paquete para la ARL: desde una factura emitida, descargue los soportes que pide cada ARL.',
+      'Paquete para la ARL: desde una factura emitida, descargue los soportes que pide cada ARL. En AXA es un solo PDF con la orden original, los soportes y los «Otros documentos» de cada orden.',
     ],
     avisos: [
       'En los totales de la factura va primero el subtotal y después los descuentos.',
