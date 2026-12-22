@@ -5,8 +5,10 @@
 > `docs/` y `.claude/skills/`: la carpeta raíz del monorepo **no** es un repo, así
 > que todo lo que debe viajar se guarda aquí dentro.
 >
-> 📎 **22-dic-2026 · «OTROS DOCUMENTOS» DE LA ORDEN Y PAQUETE DE AXA — EN LOCAL, SIN COMMITEAR, SIN DESPLEGAR** (sin migración; va en
-> el mismo lote que Colmena y las peticiones del 18-dic). Pedido por audio (17:23): AXA se cobra uniendo orden original + soportes +
+> 📎 **22-dic-2026 · «OTROS DOCUMENTOS» DE LA ORDEN Y PAQUETE DE AXA — DESPLEGADO EN PRODUCCIÓN el 22-dic 18:05**
+> (back `4743b74` / front `0a4ae36`, sin migración, junto con Colmena y las peticiones del 18-dic; respaldo
+> `orbita-antes-lote22dic-20261222-1805.dump`; script `despliegue-lote-22-dic.sh`). ⚠️ Las facturas de AXA FE1035, FE1036 y FE1038 se hicieron
+> SIN órdenes asociadas: para esas el paquete sale vacío; hay que facturar desde «Por facturar». Pedido por audio (17:23): AXA se cobra uniendo orden original + soportes +
 > el correo «Caso Aprobado», y no había dónde cargar este último. (1) Visor de soportes → «Otros documentos»: categoría `oficina` en
 > `archivos_soporte`, `POST/DELETE /orders/:id/documentos-oficina` (admin, administrativo, contador). Se SUMAN, no se le muestran al
 > asesor (portal y agenda los excluyen) ni se devuelven en un rechazo. Toda consulta nueva a `archivos_soporte` debe decidir si los
@@ -15,7 +17,7 @@
 > en producción): todo paquete de AXA salía sin la orden original. Ahora la toma del lote de importación; los 34 PDF de AXA siguen en
 > disco, así que sirve también para las órdenes ya cargadas. Prueba: `scripts/verificar-documentos-oficina.mjs` 12/12 y visto por pantalla.
 >
-> 🟡 **22-dic-2026 · LOTE DE COLMENA EN «CARGAR PREFACTURA» — EN LOCAL, SIN COMMITEAR, SIN DESPLEGAR** (sin migración). JD&D subió el
+> 🟡 **22-dic-2026 · LOTE DE COLMENA EN «CARGAR PREFACTURA» — DESPLEGADO el 22-dic 18:05** (ver arriba; comprobado en el servidor con el PDF real, sin aplicarlo). JD&D subió el
 > «Listado de autorizaciones» de Colmena (lote 910015, $212.000) y se leía como Bolívar («Prefactura 0», órdenes partidas).
 > Lector sin IA en `prefacturas/colmena.listado.js`: lote → `numero_prefactura`, orden → `codigo_cronograma`, **autorización →
 > `secuencia`**. ⚠️ El listado antepone «420» al n.º de orden (4202387075 = 2387075; confirmado en producción con dos órdenes). Además:
@@ -27,7 +29,7 @@
 > FINALIZADA; 2387075 (OS-2026-0253, Sandoná) PROGRAMADA sin soportes (asesora Sandra Liliana Hormaza, visita del 22-oct).
 > Ojo: `verificar-relacion-facturar`, `-borrador-factura` y `-orden-particular` ya fallaban antes (no conocen el visto bueno del 30-sep).
 >
-> 🗂️ **21-dic-2026 · PETICIONES DE JD&D DEL 18-DIC — EN LOCAL, SIN COMMITEAR, SIN DESPLEGAR** (sin migración).
+> 🗂️ **21-dic-2026 · PETICIONES DE JD&D DEL 18-DIC — DESPLEGADAS el 22-dic 18:05** (ver arriba).
 > (1) **Lo facturado sale de «Finalizadas»** y queda solo en «Cobradas» (`enVista` en `validation.ts`; el estado de la OS sigue siendo
 > FINALIZADA, y una nota crédito que la devuelve a NO FACTURADA la regresa a «Finalizadas»). (2) **Radicado para todas las ARL**, no solo
 > Bolívar (`radicados.service.js` → `exigirOrdenDeArl`, botón «+ Radicado» en la columna Cobro; las órdenes particulares no lo llevan).
