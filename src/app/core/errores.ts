@@ -20,6 +20,14 @@ import { HttpErrorResponse } from '@angular/common/http';
  * (`middleware/upload.js`), que es quien manda: esto solo evita el viaje.
  */
 export const MAX_MB_ARCHIVO = 4;
+/** Carpeta ZIP de anexos. Espejo de `LIMITE_ZIP_MB`. */
+export const MAX_MB_ZIP = 20;
+/** Suma de un envío: el proxy lo corta en 25 MB. */
+export const MAX_MB_ENVIO = 24;
+/** Anexos por envío. Espejo del `maxCount` de 'anexos'. */
+export const MAX_ANEXOS = 8;
+/** Lo que ofrece el selector de archivos en la casilla de anexos. */
+export const ACEPTA_ANEXOS = '.pdf,image/jpeg,image/png,.zip,application/zip,application/x-zip-compressed';
 
 /** Texto que delata un error de librería y no un mensaje escrito para leerse. */
 const JERGA = [
@@ -78,6 +86,20 @@ export function mensajeError(err: unknown, respaldo?: string): string {
   const CAUSA_MANDA = new Set([0, 401, 403, 413, 429, 500, 502, 503, 504]);
   if (CAUSA_MANDA.has(estado)) return POR_ESTADO[estado];
   return respaldo || POR_ESTADO[estado] || POR_ESTADO[500];
+}
+
+/** Un anexo: lo de siempre (PDF o foto) o una carpeta ZIP, que admite más peso. */
+export function revisarAnexo(file: File): string | null {
+  if (!/\.zip$/i.test(file.name)) {
+    return /\.(rar|7z)$/i.test(file.name)
+      ? `“${file.name}” no se puede subir: la carpeta comprimida tiene que ser ZIP.`
+      : revisarArchivo(file);
+  }
+  const mb = file.size / (1024 * 1024);
+  return mb > MAX_MB_ZIP
+    ? `“${file.name}” pesa ${mb.toFixed(1)} MB y una carpeta ZIP puede pesar hasta ${MAX_MB_ZIP} MB. ` +
+      'Reduzca el peso de las fotos o quite lo que no haga falta.'
+    : null;
 }
 
 /**

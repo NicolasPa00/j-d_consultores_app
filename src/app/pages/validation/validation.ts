@@ -8,7 +8,7 @@ import { CeroVacioDirective } from '../../shared/cero-vacio';
 import { debounceTime, firstValueFrom, forkJoin, map, Observable, Subscription, tap } from 'rxjs';
 import { ExtractedField, ServiceOrder } from '../../data/service-orders';
 import { ApiService } from '../../core/api.service';
-import { mensajeError, revisarArchivo } from '../../core/errores';
+import { ACEPTA_ANEXOS, MAX_ANEXOS, MAX_MB_ENVIO, mensajeError, revisarAnexo, revisarArchivo } from '../../core/errores';
 import { AlertService } from '../../core/alert.service';
 import { AuthService } from '../../core/auth.service';
 import { NotificationsService } from '../../core/notifications.service';
@@ -378,7 +378,7 @@ export class ValidationComponent implements OnInit, OnDestroy {
   protected readonly selectedSupportId = signal<string | null>(null);
   /** `blob:` del soporte abierto; solo se incrusta lo que descargó el propio API. */
   protected readonly supportUrl = signal<SafeResourceUrl | null>(null);
-  protected readonly supportKind = signal<'pdf' | 'image' | 'other'>('other');
+  protected readonly supportKind = signal<'pdf' | 'image' | 'zip' | 'other'>('other');
   protected readonly supportLoading = signal(false);
   protected readonly supportError = signal<string | null>(null);
   protected readonly deciding = signal(false);
@@ -3422,7 +3422,8 @@ export class ValidationComponent implements OnInit, OnDestroy {
         this.loadingSupports.set(false);
         // Para «Descargar en un solo PDF»: todos marcados, en el orden de
         // revisión (acta, asistencia, evidencias), que el servidor ya devuelve.
-        this.unirLista.set(r.data.map((s) => ({ id: s.id, marcado: true })));
+        // Las carpetas ZIP no se pueden unir a un PDF: se descargan aparte.
+        this.unirLista.set(r.data.filter((s) => !this.esZip(s)).map((s) => ({ id: s.id, marcado: true })));
         this.unirAbierto.set(false);
         // Abrir el primero ahorra un clic: casi siempre es el acta firmada. Si
         // se entró pulsando un archivo concreto del detalle, manda ese.
@@ -3446,6 +3447,10 @@ export class ValidationComponent implements OnInit, OnDestroy {
   protected readonly unirAbierto = signal(false);
   protected readonly unirDescargando = signal(false);
   protected readonly unirMarcados = computed(() => this.unirLista().filter((x) => x.marcado).length);
+
+  protected esZip(s: ArchivoSoporte): boolean {
+    return s.mime === 'application/zip';
+  }
 
   protected soportePorId(id: string): ArchivoSoporte | undefined {
     return this.supports().find((s) => s.id === id);
@@ -3589,6 +3594,7 @@ export class ValidationComponent implements OnInit, OnDestroy {
       ['EJECUTADA', 'FINALIZADA'].includes(this.verifyOrder()?.osEstado ?? '') &&
       ['admin', 'administrativo'].includes(this.auth.usuario()?.rol ?? ''),
   );
+  protected readonly aceptaAnexos = ACEPTA_ANEXOS;
   protected readonly cargaAbierta = signal(false);
   protected readonly cargaCasillaId = signal('');
   protected readonly cargaArchivos = signal<File[]>([]);
@@ -3631,15 +3637,20 @@ export class ValidationComponent implements OnInit, OnDestroy {
     const input = event.target as HTMLInputElement;
     const archivos = Array.from(input.files ?? []);
     input.value = '';
+    const anexos = this.cargaCasilla()?.clave === 'anexos';
     for (const a of archivos) {
-      const problema = revisarArchivo(a);
+      const problema = anexos ? revisarAnexo(a) : revisarArchivo(a);
       if (problema) {
         this.alerts.warning('No se puede subir ese archivo', problema);
         return;
       }
     }
-    if (this.cargaCasilla()?.clave === 'anexos' && archivos.length > 8) {
-      this.alerts.warning('Son demasiados anexos', 'Puede subir hasta 8 archivos a la vez. Si tiene más, únalos en un solo PDF.');
+    if (anexos && archivos.length > MAX_ANEXOS) {
+      this.alerts.warning('Son demasiados anexos', `Puede subir hasta ${MAX_ANEXOS} archivos a la vez. Si tiene más, júntelos en una carpeta ZIP.`);
+      return;
+    }
+    if (archivos.reduce((n, a) => n + a.size, 0) > MAX_MB_ENVIO * 1024 * 1024) {
+      this.alerts.warning('Los archivos pesan demasiado', `Entre todos no pueden pasar de ${MAX_MB_ENVIO} MB.`);
       return;
     }
     this.cargaArchivos.set(archivos);
@@ -3687,7 +3698,8 @@ export class ValidationComponent implements OnInit, OnDestroy {
     this.supportError.set(null);
 
     const mime = soporte.mime || '';
-    const kind = mime.includes('pdf') ? 'pdf' : mime.startsWith('image/') ? 'image' : 'other';
+    const kind = this.esZip(soporte) ? 'zip'
+      : mime.includes('pdf') ? 'pdf' : mime.startsWith('image/') ? 'image' : 'other';
     this.supportKind.set(kind);
     if (kind === 'other') {
       this.supportError.set('Este tipo de archivo no se puede previsualizar en el navegador.');
@@ -3699,6 +3711,11 @@ export class ValidationComponent implements OnInit, OnDestroy {
       next: async (blob) => {
         // Pudo cambiarse de archivo mientras llegaba este: no pisar al nuevo.
         if (this.selectedSupportId() !== soporte.id) return;
+        if (kind === 'zip') {
+          this.supportObjectUrl = URL.createObjectURL(blob);
+          this.supportLoading.set(false);
+          return;
+        }
         // El tipo se decide por los primeros bytes, no solo por el `mime` de la
         // BD: ese lo declaró el móvil al subir, y una foto HEIC con nombre .jpg
         // (o una respuesta HTML del proxy) se quedaba como un <img> en blanco
@@ -3807,7 +3824,7 @@ export class ValidationComponent implements OnInit, OnDestroy {
   private catalogoRechazo(): CategoriaRechazo[] {
     // Sin respuesta del servidor (orden anterior al cambio) se cae a las tres de
     // siempre, que es justo lo que se le pidió a esa orden en su día.
-    const casillas = this.casillasOrden().length
+    const casillas: CasillaSoporte[] = this.casillasOrden().length
       ? this.casillasOrden()
       : (['acta', 'asistencia', 'evidencias'] as CategoriaSoporte[])
           .map((clave) => ({ clave, etiqueta: ETIQUETAS_SOPORTE[clave], opcional: clave === 'evidencias' }));
@@ -3831,7 +3848,8 @@ export class ValidationComponent implements OnInit, OnDestroy {
           etiqueta: cas.etiqueta,
           archivos: conteo.get(cas.clave) ?? 0,
           marcada: false,
-          opcional: !!cas.opcional,
+          // Con el otro informe de Colmena entregado, este vacío no es una falta.
+          opcional: !!cas.opcional || (!!cas.grupo && casillas.some((x) => x.grupo === cas.grupo && conteo.get(x.clave))),
           profesional_id: de,
           asesor: asesor?.nombre ?? null,
         });
@@ -4082,7 +4100,13 @@ const ETIQUETAS_SOPORTE: Record<string, string> = {
   asistencia: 'Lista de asistencia',
   evidencias: 'Registro fotográfico',
   informe: 'Informe técnico o de gestión',
-  anexos: 'Anexos de la investigación',
+  anexos: 'Anexos',
+  registro_asistencia: 'Registro de asistencia',
+  informe_a: 'Informe Tipo A',
+  informe_b: 'Informe Tipo B',
+  orden_servicio: 'Orden de servicio',
+  evaluacion: 'Evaluación de proveedor',
+  seguridad_social: 'Seguridad social',
   otros: 'Sin clasificar',
   oficina: 'Documento de la oficina',
 };

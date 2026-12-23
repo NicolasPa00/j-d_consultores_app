@@ -179,6 +179,8 @@
                         <span class="slot__tag">Por corregir</span>
                       } @else if (slot.opcional) {
                         <span class="slot__tag slot__tag--opcional">Opcional</span>
+                      } @else if (slot.grupo) {
+                        <span class="slot__tag slot__tag--opcional">Basta uno de los dos</span>
                       }
                     </span>
                     @if (slot.files.length) {
@@ -187,7 +189,9 @@
                       </span>
                     } @else {
                       <span class="slot__placeholder">
-                        PDF, JPG o PNG · máx. 4 MB{{ slot.multiple ? ' cada uno · puede subir varios' : '' }}
+                        {{ slot.multiple
+                          ? 'PDF o fotos (máx. 4 MB cada uno) o carpeta ZIP (máx. 20 MB) · puede subir varios'
+                          : 'PDF, JPG o PNG · máx. 4 MB' }}
                       </span>
                     }
                   </span>
@@ -207,7 +211,7 @@
                 <input
                   type="file"
                   class="slot__input"
-                  accept=".pdf,image/jpeg,image/png"
+                  [attr.accept]="slot.multiple ? aceptaAnexos : '.pdf,image/jpeg,image/png'"
                   [multiple]="slot.multiple"
                   (change)="onFileSelected(slot.key, $event)"
                 />

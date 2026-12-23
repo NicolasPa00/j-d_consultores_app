@@ -5,6 +5,24 @@
 > `docs/` y `.claude/skills/`: la carpeta raíz del monorepo **no** es un repo, así
 > que todo lo que debe viajar se guarda aquí dentro.
 >
+> 🟢 **23-dic-2026 (tarde) · CASILLAS PROPIAS DE COLMENA — EN LOCAL, SIN COMMITEAR NI DESPLEGAR** (sin migración). JD&D (WhatsApp 15:36):
+> Colmena solo tiene asesorías y capacitaciones. **Asesoría:** `informe_a`, `informe_b`, `orden_servicio`, `seguridad_social` (opcional); ya no
+> se le envía ni se le pide registro de asistencia, ni fotos. **Capacitación:** `registro_asistencia`, `orden_servicio`, `evaluacion`,
+> `evidencias` y `seguridad_social` (opcionales). Los informes A y B comparten `grupo`: basta uno (manual ACC-A-047 §9.5; **por confirmar con
+> Lorena**; si exige los dos, se quita `grupo` en `soportes.service.js`). Una «asistencia técnica» de Colmena va como asesoría; sin tipo solo se
+> exige la orden de servicio. Las órdenes YA asignadas conservan las casillas viejas (`acta,asistencia,evidencias,informe`): VILLALOBOS 2423647-2
+> está trabada pidiendo la asistencia; hay que cambiarles `soportes_requeridos` en producción (sin aprobar). Prueba:
+> `scripts/verificar-soportes-colmena.mjs` OK y visto por pantalla (portal y rechazo). Sin ver: el correo de asignación.
+>
+> 🗜️ **23-dic-2026 (tarde) · ANEXOS EN ZIP Y EN TODA ASISTENCIA TÉCNICA DE BOLÍVAR — EN LOCAL, SIN COMMITEAR NI DESPLEGAR** (sin migración).
+> Respuesta de Lorena (WhatsApp 14:47): en las investigaciones los anexos SÍ son obligatorios; que se admitan PDF y carpeta ZIP; y que las asistencias
+> técnicas normales tengan la casilla como OPCIONAL. (1) La opcionalidad ya no depende solo de la casilla: se congela en `soportes_requeridos` como
+> `anexos:opcional` (`casillasACongelar`/`casillasDeOrden`); quien lea esa columna a mano debe quitar el sufijo. (2) ZIP solo en `anexos`, hasta 20 MB
+> (los demás archivos siguen en 4; envío completo ≤ 24 MB); se comprueba la firma del archivo; RAR no. (3) El visor ofrece descargarlo, no entra en
+> «un solo PDF», y en el paquete de Bolívar va aparte como `2.k.ANEXOS-EMPRESA SEC n.zip`. La casilla se llama ahora «Anexos». Prueba:
+> `scripts/verificar-investigacion-at.mjs` OK y visto por pantalla (portal y visor). Pendiente: desplegar y decidir si se les agrega la casilla
+> opcional a las 9 asistencias técnicas YA PROGRAMADAS (tienen `{acta,informe}` congelado).
+>
 > 🚑 **23-dic-2026 · INVESTIGACIÓN DE ACCIDENTE GRAVE O MORTAL (BOLÍVAR) — DESPLEGADO EN PRODUCCIÓN el 23-dic 14:40** (back `dd4d8a6` / front `38d44df`,
 > sin migración; respaldo `orbita-antes-investigacion23dic-20261223-1440.dump`; script `despliegue-investigacion-at-23-dic.sh`).
 > JD&D: esas órdenes llevan OTRA plantilla y anexos (ejemplo EVOLTI 1381244-147 = OS-2026-0244). Llegan como asistencia técnica (T) y salían con
@@ -14,7 +32,7 @@
 > corta en 25). Los anexos van en el paquete de la factura tras el informe. Prueba: `scripts/verificar-investigacion-at.mjs` OK y portal visto a 390 px.
 > ⚠️ Solo aplica a lo que se asigne DESPUÉS del despliegue: `soportes_requeridos` se congela al asignar. En producción (7 de estas órdenes) la que
 > se beneficia es OS-2026-0421 (Conectar TV, sin programar). En OS-2026-0244 la casilla «informe» tiene un archivo con el mismo nombre y peso que el AT-031
-> (falta el informe real) y OS-2026-0110 (LASA) no tiene informe. Por confirmar con JD&D: que los anexos sean siempre obligatorios.
+> (falta el informe real) y OS-2026-0110 (LASA) no tiene informe. JD&D confirmó el 23-dic que los anexos son obligatorios aquí.
 >
 > 📎 **22-dic-2026 · «OTROS DOCUMENTOS» DE LA ORDEN Y PAQUETE DE AXA — DESPLEGADO EN PRODUCCIÓN el 22-dic 18:05**
 > (back `4743b74` / front `0a4ae36`, sin migración, junto con Colmena y las peticiones del 18-dic; respaldo

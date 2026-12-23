@@ -43,7 +43,7 @@ export interface OrdenPortal {
   horas_asignadas: number;
   fecha_programada: string | null;
   estado: string;
-  casillas: { clave: CategoriaSoporte; etiqueta: string; opcional?: boolean }[];
+  casillas: CasillaSoporte[];
   /** VER-04 · Casillas devueltas para corregir; null = puede subir cualquiera. */
   soportes_rechazados: CategoriaSoporte[] | null;
   soportes_rechazo_motivo: string | null;
@@ -1167,7 +1167,7 @@ export class ApiService {
   }
   /**
    * SUP-02 · Sube los soportes firmados. Cada archivo viaja en el campo de SU
-   * casilla ('acta', 'asistencia', 'evidencias'), no en un montón anónimo: es
+   * casilla ('acta', 'asistencia', 'evidencias', 'anexos'…), no en un montón anónimo: es
    * así como el servidor sabe qué es cada uno sin depender del orden, y lo que
    * le permite guardarlo con un nombre propio y enseñárselo clasificado al
    * administrador.

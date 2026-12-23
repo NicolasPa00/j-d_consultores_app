@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, PLATFORM_
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService, OrdenPortal } from '../../core/api.service';
-import { CategoriaSoporte } from '../../core/models';
-import { mensajeError, revisarArchivo } from '../../core/errores';
+import { CasillaSoporte, CategoriaSoporte } from '../../core/models';
+import { ACEPTA_ANEXOS, MAX_ANEXOS, MAX_MB_ENVIO, mensajeError, revisarAnexo, revisarArchivo } from '../../core/errores';
 
 /** Un archivo que el profesional ya mandó, tal como lo ve él en el portal. */
 interface ArchivoPrevio {
@@ -13,17 +13,12 @@ interface ArchivoPrevio {
   subidoEn: string;
 }
 
-/** Anexos por envío. Espejo del `maxCount` de 'anexos' en `middleware/upload.js`. */
-const MAX_ANEXOS = 8;
-/** El proxy corta los envíos de más de 25 MB: se avisa antes de gastar los datos del móvil. */
-const MAX_MB_ENVIO = 24;
-
 interface UploadSlot {
   key: CategoriaSoporte;
   label: string;
   /** Lo elegido y todavía sin enviar. Uno solo, salvo en las casillas `multiple`. */
   files: File[];
-  /** Los anexos de una investigación de accidente: varios archivos, que se van sumando. */
+  /** Los anexos: varios archivos, que se van sumando, y también carpetas ZIP. */
   multiple: boolean;
   /**
    * VER-04 · La casilla está cerrada porque ese documento ya se aceptó. No se
@@ -36,6 +31,8 @@ interface UploadSlot {
    * entrega inicial: si el administrador la devolvió, se pidió por algo.
    */
   opcional: boolean;
+  /** Basta una de las casillas del mismo grupo. En una corrección no aplica. */
+  grupo: string | null;
   /** Lo que ya hay cargado en esta casilla. */
   previos: ArchivoPrevio[];
 }
@@ -52,6 +49,7 @@ export class PortalComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
+  protected readonly aceptaAnexos = ACEPTA_ANEXOS;
   protected readonly sent = signal(false);
   protected readonly sending = signal(false);
   protected readonly info = signal<OrdenPortal | null>(null);
@@ -96,15 +94,20 @@ export class PortalComponent implements OnInit {
    * reclamárselos porque el enlace ya se cerró—. El servidor lo exige igual;
    * esto es para no descubrirlo después de subir.
    */
-  protected readonly faltantes = computed(
-    () => this.slots().filter((s) => !s.bloqueada && !s.opcional && !s.files.length),
-  );
+  protected readonly faltantes = computed(() => {
+    const abiertas = this.slots().filter((s) => !s.bloqueada && !s.opcional);
+    const grupos = new Map<string, UploadSlot[]>();
+    for (const s of abiertas) grupos.set(s.grupo ?? s.key, [...(grupos.get(s.grupo ?? s.key) ?? []), s]);
+    return [...grupos.values()]
+      .filter((g) => !g.some((s) => s.files.length))
+      .map((g) => g.map((s) => s.label).join(' o '));
+  });
 
   protected readonly puedeEnviar = computed(() => this.faltantes().length === 0);
 
   /** 'el acta y la lista de asistencia' — para decir qué falta sin listar claves. */
   protected faltantesTexto(): string {
-    const nombres = this.faltantes().map((s) => s.label);
+    const nombres = this.faltantes();
     if (nombres.length <= 1) return nombres[0] || '';
     return `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`;
   }
@@ -143,7 +146,7 @@ export class PortalComponent implements OnInit {
           { clave: 'acta', etiqueta: 'Acta de visita firmada' },
           { clave: 'asistencia', etiqueta: 'Lista de asistencia' },
           { clave: 'evidencias', etiqueta: 'Registro fotográfico / evidencias', opcional: true },
-        ] as { clave: CategoriaSoporte; etiqueta: string; opcional?: boolean }[]);
+        ] as CasillaSoporte[]);
     const devueltas = data.soportes_rechazados;
 
     return casillas.map((c) => ({
@@ -154,6 +157,7 @@ export class PortalComponent implements OnInit {
       // Sin rechazo pendiente, todas abiertas (es la carga normal de la visita).
       bloqueada: !!devueltas && !devueltas.includes(c.clave),
       opcional: !!c.opcional && !devueltas?.length,
+      grupo: devueltas?.length ? null : c.grupo ?? null,
       previos: (data.soportes_cargados || [])
         .filter((f) => (f.categoria || 'otros') === c.clave)
         .map((f) => ({
@@ -177,7 +181,7 @@ export class PortalComponent implements OnInit {
     // Se comprueba aquí y no al enviar: en campo, con datos móviles, mandar 30
     // MB para que el servidor los rechace es un minuto perdido.
     for (const file of elegidos) {
-      const problema = revisarArchivo(file);
+      const problema = slot.multiple ? revisarAnexo(file) : revisarArchivo(file);
       if (problema) {
         this.error.set(problema);
         return;
@@ -189,7 +193,7 @@ export class PortalComponent implements OnInit {
     );
     const files = slot.multiple ? [...slot.files, ...nuevos] : [elegidos[0]];
     if (files.length > MAX_ANEXOS) {
-      this.error.set(`Puede subir hasta ${MAX_ANEXOS} anexos. Si tiene más, únalos en un solo PDF.`);
+      this.error.set(`Puede subir hasta ${MAX_ANEXOS} anexos. Si tiene más, júntelos en una carpeta ZIP.`);
       return;
     }
     const otros = this.slots().filter((s) => s.key !== key).flatMap((s) => s.files);

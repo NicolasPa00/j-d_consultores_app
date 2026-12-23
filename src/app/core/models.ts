@@ -293,7 +293,10 @@ export type EstadoOrden =
  * y las asesorías de AXA y Colmena. **No todas las órdenes piden todas**: cuáles
  * lleva cada una lo decide la regla de su ARL y viaja con la orden.
  */
-export type CategoriaSoporte = 'acta' | 'asistencia' | 'evidencias' | 'informe' | 'anexos' | 'otros' | 'oficina';
+export type CategoriaSoporte = 'acta' | 'asistencia' | 'evidencias' | 'informe' | 'anexos'
+  // 23-dic-2026 · Colmena
+  | 'registro_asistencia' | 'informe_a' | 'informe_b' | 'orden_servicio' | 'evaluacion' | 'seguridad_social'
+  | 'otros' | 'oficina';
 
 /** Una casilla de soportes tal como la nombra el servidor. */
 export interface CasillaSoporte {
@@ -301,6 +304,8 @@ export interface CasillaSoporte {
   etiqueta: string;
   /** Se ofrece pero no se exige en la entrega inicial (el registro fotográfico, 30-sep-2026). */
   opcional?: boolean;
+  /** Basta UNA de las casillas con el mismo grupo (informe Tipo A o Tipo B de Colmena). */
+  grupo?: string;
 }
 
 export interface ArchivoSoporte {

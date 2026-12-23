@@ -1550,7 +1550,7 @@
         <!-- 30-sep-2026 · Varios soportes en UN solo PDF, para radicar ante la
              ARL. Quien descarga elige cuáles y en qué orden; las fotos entran
              como páginas. -->
-        @if (supports().length > 1) {
+        @if (unirLista().length > 1) {
           <div class="unir">
             <button
               type="button"
@@ -1640,11 +1640,13 @@
                 </select>
               </label>
               <label class="form-field">
-                <span class="form-field__label">Archivo (PDF, JPG o PNG, máx. 4 MB)</span>
+                <span class="form-field__label">
+                  {{ cargaCasilla()?.clave === 'anexos' ? 'Archivos (PDF, JPG o PNG, máx. 4 MB, o ZIP, máx. 20 MB)' : 'Archivo (PDF, JPG o PNG, máx. 4 MB)' }}
+                </span>
                 <input
                   type="file"
                   class="form-control"
-                  accept="application/pdf,image/jpeg,image/png"
+                  [attr.accept]="cargaCasilla()?.clave === 'anexos' ? aceptaAnexos : 'application/pdf,image/jpeg,image/png'"
                   [multiple]="cargaCasilla()?.clave === 'evidencias' || cargaCasilla()?.clave === 'anexos'"
                   [disabled]="subiendoCarga()"
                   (change)="elegirArchivosCarga($event)"
@@ -1698,6 +1700,12 @@
         <div class="verify__frame">
           @if (supportLoading()) {
             <p class="doc-state">Abriendo documento…</p>
+          } @else if (supportKind() === 'zip' && !supportError()) {
+            <div class="vista-formatos__sin-visor">
+              <p><strong>Es una carpeta comprimida (ZIP).</strong></p>
+              <p>Descárguela y ábrala en su equipo para revisar los anexos.</p>
+              <button type="button" class="btn btn--primary" (click)="descargarSoporteVisto()">Descargar la carpeta</button>
+            </div>
           } @else if (supportError(); as msg) {
             <div class="alert alert--warning alert--sm" role="alert">
               <div class="alert__body">
