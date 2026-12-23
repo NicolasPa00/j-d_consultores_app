@@ -389,6 +389,25 @@
   height: 15px;
 }
 
+.previos__nombre {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: var(--fs-celda);
+  overflow-wrap: anywhere;
+}
+
+.previos__quitar {
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-celda);
+  font-weight: 600;
+  color: var(--error);
+  cursor: pointer;
+}
+
 .previos__meta {
   font-size: var(--fs-meta);
   color: var(--tinta-3);

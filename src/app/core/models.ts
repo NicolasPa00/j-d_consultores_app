@@ -293,7 +293,7 @@ export type EstadoOrden =
  * y las asesorías de AXA y Colmena. **No todas las órdenes piden todas**: cuáles
  * lleva cada una lo decide la regla de su ARL y viaja con la orden.
  */
-export type CategoriaSoporte = 'acta' | 'asistencia' | 'evidencias' | 'informe' | 'otros' | 'oficina';
+export type CategoriaSoporte = 'acta' | 'asistencia' | 'evidencias' | 'informe' | 'anexos' | 'otros' | 'oficina';
 
 /** Una casilla de soportes tal como la nombra el servidor. */
 export interface CasillaSoporte {

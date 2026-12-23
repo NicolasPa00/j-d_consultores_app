@@ -3638,6 +3638,10 @@ export class ValidationComponent implements OnInit, OnDestroy {
         return;
       }
     }
+    if (this.cargaCasilla()?.clave === 'anexos' && archivos.length > 8) {
+      this.alerts.warning('Son demasiados anexos', 'Puede subir hasta 8 archivos a la vez. Si tiene más, únalos en un solo PDF.');
+      return;
+    }
     this.cargaArchivos.set(archivos);
   }
 
@@ -4078,6 +4082,7 @@ const ETIQUETAS_SOPORTE: Record<string, string> = {
   asistencia: 'Lista de asistencia',
   evidencias: 'Registro fotográfico',
   informe: 'Informe técnico o de gestión',
+  anexos: 'Anexos de la investigación',
   otros: 'Sin clasificar',
   oficina: 'Documento de la oficina',
 };

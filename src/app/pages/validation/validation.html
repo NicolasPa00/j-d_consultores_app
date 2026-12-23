@@ -1645,7 +1645,7 @@
                   type="file"
                   class="form-control"
                   accept="application/pdf,image/jpeg,image/png"
-                  [multiple]="cargaCasilla()?.clave === 'evidencias'"
+                  [multiple]="cargaCasilla()?.clave === 'evidencias' || cargaCasilla()?.clave === 'anexos'"
                   [disabled]="subiendoCarga()"
                   (change)="elegirArchivosCarga($event)"
                 />

@@ -181,19 +181,23 @@
                         <span class="slot__tag slot__tag--opcional">Opcional</span>
                       }
                     </span>
-                    @if (slot.fileName) {
-                      <span class="slot__file">{{ slot.fileName }}</span>
+                    @if (slot.files.length) {
+                      <span class="slot__file">
+                        {{ slot.files.length === 1 ? slot.files[0].name : slot.files.length + ' archivos elegidos' }}
+                      </span>
                     } @else {
-                      <span class="slot__placeholder">PDF, JPG o PNG · máx. 4 MB</span>
+                      <span class="slot__placeholder">
+                        PDF, JPG o PNG · máx. 4 MB{{ slot.multiple ? ' cada uno · puede subir varios' : '' }}
+                      </span>
                     }
                   </span>
                 </span>
-                <span class="slot__action" [class.slot__action--done]="slot.fileName">
+                <span class="slot__action" [class.slot__action--done]="slot.files.length">
                   <!-- "Reemplazar" solo cuando de verdad reemplaza: en la carga
                        normal, un segundo archivo de la misma casilla se suma
                        (evidencias-2), no sustituye al primero. -->
-                  @if (slot.fileName) {
-                    Cambiar
+                  @if (slot.files.length) {
+                    {{ slot.multiple ? 'Agregar' : 'Cambiar' }}
                   } @else if (enSubsanacion() && slot.previos.length) {
                     Reemplazar
                   } @else {
@@ -204,9 +208,29 @@
                   type="file"
                   class="slot__input"
                   accept=".pdf,image/jpeg,image/png"
+                  [multiple]="slot.multiple"
                   (change)="onFileSelected(slot.key, $event)"
                 />
               </label>
+            }
+
+            <!-- Los anexos se suman uno a uno, así que hay que poder verlos y quitar
+                 el que sobra. Fuera del <label>: dentro abriría el selector. -->
+            @if (slot.multiple && slot.files.length) {
+              <ul class="previos">
+                @for (archivo of slot.files; track $index) {
+                  <li class="previos__item">
+                    <span class="previos__nombre">{{ archivo.name }}</span>
+                    <button
+                      type="button"
+                      class="previos__quitar"
+                      [attr.aria-label]="'Quitar ' + archivo.name"
+                      [disabled]="sending()"
+                      (click)="quitarArchivo(slot.key, $index)"
+                    >Quitar</button>
+                  </li>
+                }
+              </ul>
             }
 
             <!-- SUP-07 · Lo que ya mandó. Sin esto, un "corrige el acta" obligaba

@@ -184,6 +184,7 @@ export const TEMAS_AYUDA: TemaAyuda[] = [
     ilustraciones: ILU_FORMATOS_ARL,
     pasos: [
       'Bolívar: el AT-031 (seguimiento de la visita) siempre; el AT-028 (registro de asistencia) solo en capacitaciones presenciales; el informe de gestión en asistencias técnicas.',
+      'Bolívar, investigación de accidente grave o mortal: cuando el «Tipo de Actividad» de la orden dice «INVESTIGACION DE ACCIDENTE GRAVE» o «MORTAL», salen el AT-031 y la plantilla de investigación de la ARL (Word) en lugar del informe de gestión. El asesor debe devolver el AT-031 firmado, el informe y los anexos.',
       'AXA Colpatria: registro de asistencia más la ficha de gestión (asesorías de hasta 16 horas) o el informe técnico (más de 16).',
       'Colmena: informe de prestación de servicios sobre el PDF original de la orden, registro de asistencia y, en asesorías, los dos modelos de informe.',
       'ARL SURA: las capacitaciones llevan solo el «Registro de asistencia a eventos de capacitación», que sale con la orden de compra, la fecha, el horario, el lugar, la tarea y el nombre, la cédula y la firma del asesor. Las asesorías llevan el modelo de informe de Sura (Word) para que el asesor lo redacte.',
@@ -193,7 +194,7 @@ export const TEMAS_AYUDA: TemaAyuda[] = [
       'Para que la cédula salga en el formato de Sura, guárdela en la ficha del asesor (Profesionales → editar).',
       'El tipo de actividad (asesoría, capacitación…) decide los formatos: si falta, se manda el juego básico y se avisa.',
     ],
-    sinonimos: ['at-031', 'at-028', 'asistencia', 'informe', 'ficha', 'sura', 'modelo'],
+    sinonimos: ['at-031', 'at-028', 'asistencia', 'informe', 'ficha', 'sura', 'modelo', 'investigacion', 'accidente grave', 'accidente mortal', 'anexos'],
   },
   {
     id: 'soportes',
@@ -204,7 +205,7 @@ export const TEMAS_AYUDA: TemaAyuda[] = [
     rutaTexto: 'Órdenes → Verificar soportes',
     ilustraciones: ILU_SOPORTES,
     pasos: [
-      'El asesor abre el enlace del correo (sin usuario), sube un archivo por casilla y envía. La orden pasa a «Ejecutada» y llega un aviso a la campanita que nombra la orden por su cronograma y secuencia (Bolívar) o su número de orden, con la empresa.',
+      'El asesor abre el enlace del correo (sin usuario), sube un archivo por casilla (en «Anexos de la investigación» puede subir hasta 8) y envía. La orden pasa a «Ejecutada» y llega un aviso a la campanita que nombra la orden por su cronograma y secuencia (Bolívar) o su número de orden, con la empresa.',
       'En Órdenes → Ejecutadas abra «Verificar soportes». Puede ver cada documento y descargar varios en un solo PDF.',
       'Aceptar: la orden pasa a «Finalizada», se manda la encuesta de satisfacción al cliente y el trabajo entra en la cuenta de cobro del asesor.',
       'Devolver: marque cuáles documentos se rechazan y escriba el motivo; el asesor recibe un correo y solo se le abren esas casillas.',

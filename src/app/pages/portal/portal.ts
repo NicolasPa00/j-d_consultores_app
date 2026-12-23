@@ -13,11 +13,18 @@ interface ArchivoPrevio {
   subidoEn: string;
 }
 
+/** Anexos por envío. Espejo del `maxCount` de 'anexos' en `middleware/upload.js`. */
+const MAX_ANEXOS = 8;
+/** El proxy corta los envíos de más de 25 MB: se avisa antes de gastar los datos del móvil. */
+const MAX_MB_ENVIO = 24;
+
 interface UploadSlot {
   key: CategoriaSoporte;
   label: string;
-  fileName: string | null;
-  file: File | null;
+  /** Lo elegido y todavía sin enviar. Uno solo, salvo en las casillas `multiple`. */
+  files: File[];
+  /** Los anexos de una investigación de accidente: varios archivos, que se van sumando. */
+  multiple: boolean;
   /**
    * VER-04 · La casilla está cerrada porque ese documento ya se aceptó. No se
    * esconde: el profesional tiene que poder ver lo que mandó y comprobar que
@@ -90,7 +97,7 @@ export class PortalComponent implements OnInit {
    * esto es para no descubrirlo después de subir.
    */
   protected readonly faltantes = computed(
-    () => this.slots().filter((s) => !s.bloqueada && !s.opcional && !s.file),
+    () => this.slots().filter((s) => !s.bloqueada && !s.opcional && !s.files.length),
   );
 
   protected readonly puedeEnviar = computed(() => this.faltantes().length === 0);
@@ -142,8 +149,8 @@ export class PortalComponent implements OnInit {
     return casillas.map((c) => ({
       key: c.clave,
       label: c.etiqueta,
-      fileName: null,
-      file: null,
+      files: [],
+      multiple: c.clave === 'anexos',
       // Sin rechazo pendiente, todas abiertas (es la carga normal de la visita).
       bloqueada: !!devueltas && !devueltas.includes(c.clave),
       opcional: !!c.opcional && !devueltas?.length,
@@ -160,27 +167,51 @@ export class PortalComponent implements OnInit {
 
   protected onFileSelected(key: string, event: Event): void {
     const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
+    const elegidos = Array.from(input.files ?? []);
     // El input se limpia siempre: si el archivo se rechaza, volver a elegir el
     // MISMO (ya reducido de tamaño) tiene que disparar el evento otra vez.
     input.value = '';
-    if (!file) return;
+    const slot = this.slots().find((s) => s.key === key);
+    if (!elegidos.length || !slot) return;
 
     // Se comprueba aquí y no al enviar: en campo, con datos móviles, mandar 30
     // MB para que el servidor los rechace es un minuto perdido.
-    const problema = revisarArchivo(file);
-    if (problema) {
-      this.error.set(problema);
+    for (const file of elegidos) {
+      const problema = revisarArchivo(file);
+      if (problema) {
+        this.error.set(problema);
+        return;
+      }
+    }
+    // Elegir dos veces el mismo archivo no lo duplica.
+    const nuevos = elegidos.filter(
+      (f) => !slot.files.some((x) => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified),
+    );
+    const files = slot.multiple ? [...slot.files, ...nuevos] : [elegidos[0]];
+    if (files.length > MAX_ANEXOS) {
+      this.error.set(`Puede subir hasta ${MAX_ANEXOS} anexos. Si tiene más, únalos en un solo PDF.`);
+      return;
+    }
+    const otros = this.slots().filter((s) => s.key !== key).flatMap((s) => s.files);
+    const mb = [...otros, ...files].reduce((n, f) => n + f.size, 0) / (1024 * 1024);
+    if (mb > MAX_MB_ENVIO) {
+      this.error.set(
+        `Entre todos, los archivos pesan ${mb.toFixed(1)} MB y el máximo por envío es ${MAX_MB_ENVIO} MB. ` +
+        'Reduzca el peso de los más grandes (por ejemplo, escaneándolos en blanco y negro).',
+      );
       return;
     }
     this.error.set(null);
-    this.slots.update((slots) =>
-      slots.map((s) => (s.key === key ? { ...s, fileName: file.name, file } : s)),
-    );
+    this.ponerArchivos(key, files);
   }
 
-  protected hasAnyFile(): boolean {
-    return this.slots().some((s) => s.file !== null);
+  protected quitarArchivo(key: string, indice: number): void {
+    const slot = this.slots().find((s) => s.key === key);
+    if (slot) this.ponerArchivos(key, slot.files.filter((_, i) => i !== indice));
+  }
+
+  private ponerArchivos(key: string, files: File[]): void {
+    this.slots.update((slots) => slots.map((s) => (s.key === key ? { ...s, files } : s)));
   }
 
   protected send(): void {
@@ -190,8 +221,7 @@ export class PortalComponent implements OnInit {
     // administrador acababa viendo tres 'IMG_20260815_142233.jpg' sin saber
     // cuál era el acta.
     const archivos = this.slots()
-      .filter((s): s is UploadSlot & { file: File } => s.file !== null)
-      .map((s) => ({ categoria: s.key, file: s.file }));
+      .flatMap((s) => s.files.map((file) => ({ categoria: s.key, file })));
     this.sending.set(true);
     this.error.set(null);
     this.api.uploadSupport(this.token, archivos).subscribe({
