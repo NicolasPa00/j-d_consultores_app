@@ -5,13 +5,14 @@
 > `docs/` y `.claude/skills/`: la carpeta raíz del monorepo **no** es un repo, así
 > que todo lo que debe viajar se guarda aquí dentro.
 >
-> 🚑 **23-dic-2026 · INVESTIGACIÓN DE ACCIDENTE GRAVE O MORTAL (BOLÍVAR) — HECHO EN LOCAL, SIN COMMITEAR NI DESPLEGAR** (sin migración).
+> 🚑 **23-dic-2026 · INVESTIGACIÓN DE ACCIDENTE GRAVE O MORTAL (BOLÍVAR) — DESPLEGADO EN PRODUCCIÓN el 23-dic 14:40** (back `dd4d8a6` / front `38d44df`,
+> sin migración; respaldo `orbita-antes-investigacion23dic-20261223-1440.dump`; script `despliegue-investigacion-at-23-dic.sh`).
 > JD&D: esas órdenes llevan OTRA plantilla y anexos (ejemplo EVOLTI 1381244-147 = OS-2026-0244). Llegan como asistencia técnica (T) y salían con
 > el informe de gestión de ejemplo. Ahora `esInvestigacionGrave` (`entrega-arl.service.js`) las reconoce por `tipo_actividad` (INVESTIGACION… GRAVE/MORTAL;
 > el SIPAB escribe «ACCCIDENTE»; las capacitaciones no entran) → AT-031 + `bolivar/informe-investigacion-at.docx` (v05, oct-2025, se manda
 > intacta) y el portal pide **acta, informe y anexos** (casilla nueva `anexos`, OBLIGATORIA, hasta 8 archivos de 4 MB, 24 MB por envío porque nginx
 > corta en 25). Los anexos van en el paquete de la factura tras el informe. Prueba: `scripts/verificar-investigacion-at.mjs` OK y portal visto a 390 px.
-> ⚠️ Solo aplica a lo que se asigne DESPUÉS de desplegar: `soportes_requeridos` se congela al asignar. En producción (7 de estas órdenes) la que
+> ⚠️ Solo aplica a lo que se asigne DESPUÉS del despliegue: `soportes_requeridos` se congela al asignar. En producción (7 de estas órdenes) la que
 > se beneficia es OS-2026-0421 (Conectar TV, sin programar). En OS-2026-0244 la casilla «informe» tiene un archivo con el mismo nombre y peso que el AT-031
 > (falta el informe real) y OS-2026-0110 (LASA) no tiene informe. Por confirmar con JD&D: que los anexos sean siempre obligatorios.
 >
